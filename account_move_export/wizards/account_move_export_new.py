@@ -13,11 +13,11 @@ class AccountMoveExport(models.TransientModel):
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
-        if self._context.get("active_model") == "account.move":
-            move_ids = self._context.get("active_ids")
-        elif self._context.get("active_model") == "account.move.line":
+        if self.env.context.get("active_model") == "account.move":
+            move_ids = self.env.context.get("active_ids")
+        elif self.env.context.get("active_model") == "account.move.line":
             move_lines = self.env["account.move.line"].browse(
-                self._context.get("active_ids")
+                self.env.context.get("active_ids")
             )
             move_ids = move_lines.move_id.ids
         else:
@@ -43,11 +43,11 @@ class AccountMoveExport(models.TransientModel):
 
     def run(self):
         self.ensure_one()
-        if self._context.get("active_model") == "account.move":
-            default_move_ids = self._context.get("active_ids")
-        elif self._context.get("active_model") == "account.move.line":
+        if self.env.context.get("active_model") == "account.move":
+            default_move_ids = self.env.context.get("active_ids")
+        elif self.env.context.get("active_model") == "account.move.line":
             initial_move_lines = self.env["account.move.line"].browse(
-                self._context.get("active_ids")
+                self.env.context.get("active_ids")
             )
             default_move_ids = initial_move_lines.move_id.ids
         else:
@@ -60,7 +60,7 @@ class AccountMoveExport(models.TransientModel):
                 "views": False,
                 "view_mode": "form",
                 "context": dict(
-                    self._context,
+                    self.env.context,
                     default_filter_type="selected",
                     default_move_ids=default_move_ids,
                 ),

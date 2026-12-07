@@ -757,7 +757,7 @@ class AccountMoveExport(models.Model):
         action.update(
             {
                 "domain": [("account_move_export_id", "=", self.id)],
-                "context": self._context,
+                "context": self.env.context,
             }
         )
         return action
@@ -773,7 +773,7 @@ class AccountMoveExport(models.Model):
                     ("move_id.account_move_export_id", "=", self.id),
                     ("display_type", "not in", ("line_section", "line_note")),
                 ],
-                "context": self._context,
+                "context": self.env.context,
             }
         )
         return action

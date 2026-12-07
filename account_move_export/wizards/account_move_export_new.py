@@ -2,7 +2,7 @@
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import UserError
 
 
@@ -30,7 +30,7 @@ class AccountMoveExport(models.TransientModel):
         )
         if already_exported_moves:
             raise UserError(
-                _(
+                self.env._(
                     "%(count)d of the selected journal entries have already "
                     "been exported: %(journal_entries)s.",
                     count=len(already_exported_moves),

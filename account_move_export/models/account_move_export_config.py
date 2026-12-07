@@ -6,7 +6,7 @@ import re
 
 from unidecode import unidecode
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -150,18 +150,14 @@ class AccountMoveExportConfig(models.Model):
         "res.partner", string="Send by Email To", domain=[("email", "!=", False)]
     )
 
-    _sql_constraints = [
-        (
-            "name_company_uniq",
-            "unique(name, company_id)",
-            "An export already exists with the same name.",
-        ),
-        (
-            "xlsx_font_size_positive",
-            "CHECK(xlsx_font_size > 0)",
-            "The font size must be strictly positive.",
-        ),
-    ]
+    _name_company_uniq = models.UniqueIndex(
+        "(name, company_id)",
+        "An export already exists with the same name.",
+        )
+    _xlsx_font_size_positive = models.Constraint(
+        "CHECK(xlsx_font_size > 0)",
+        "The font size must be strictly positive.",
+        )
 
     @api.onchange("partner_option")
     def partner_option_change(self):
@@ -191,11 +187,10 @@ class AccountMoveExportConfig(models.Model):
                 )
                 if not reg_res:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "The Analytic Background Color '%s' is not a valid "
-                            "hexadecimal color code."
-                        )
-                        % config.xlsx_analytic_bg_color
+                            "hexadecimal color code.",
+                            config.xlsx_analytic_bg_color)
                     )
 
     @api.constrains("group_lines", "column_ids")
@@ -205,13 +200,12 @@ class AccountMoveExportConfig(models.Model):
                 lambda col: col.analytic_plan_id
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "On configuration '%s', the option to group lines is "
                         "enabled, so you cannot select analytic plans on columns. "
                         "We remind you that the option to group lines is "
-                        "incompatible with the export of analytic lines."
-                    )
-                    % config.display_name
+                        "incompatible with the export of analytic lines.",
+                        config.display_name)
                 )
 
 
@@ -266,134 +260,131 @@ class AccountMoveExportConfigColumn(models.Model):
         "not the general account.",
     )
 
-    _sql_constraints = [
-        (
-            "config_header_uniq",
-            "unique(config_id, header_label)",
-            "This header already exists in this configuration.",
+    _config_header_uniq = models.UniqueIndex(
+        "(config_id, header_label)",
+        "This header already exists in this configuration.",
         )
-    ]
 
     @api.model
     def _prepare_field_dict(self):
         fielddict = {
-            "empty": {"label": _("Empty"), "sequence": 10, "width": 5, "type": "char"},
+            "empty": {"label": self.env._("Empty"), "sequence": 10, "width": 5, "type": "char"},
             "type": {
-                "label": _("Type: G for general, A for analytic"),
+                "label": self.env._("Type: G for general, A for analytic"),
                 "sequence": 15,
                 "width": 4,
                 "type": "char",
             },
             "entry_number": {
-                "label": _("Entry Number"),
+                "label": self.env._("Entry Number"),
                 "sequence": 20,
                 "width": 14,
                 "type": "char",
             },
-            "date": {"label": _("Date"), "sequence": 30, "width": 10, "type": "date"},
+            "date": {"label": self.env._("Date"), "sequence": 30, "width": 10, "type": "date"},
             "invoice_date": {
-                "label": _("Invoice Date"),
+                "label": self.env._("Invoice Date"),
                 "sequence": 35,
                 "width": 10,
                 "type": "date",
             },
             "journal_code": {
-                "label": _("Journal Code"),
+                "label": self.env._("Journal Code"),
                 "sequence": 40,
                 "width": 11,
                 "type": "char",
             },
             "journal_name": {
-                "label": _("Journal Name"),
+                "label": self.env._("Journal Name"),
                 "sequence": 45,
                 "width": 25,
                 "type": "char",
             },
             # grouping for partner and account fields is special, so no "grouping" key
             "account_code": {
-                "label": _("Account Code"),
+                "label": self.env._("Account Code"),
                 "sequence": 50,
                 "width": 11,
                 "type": "char",
             },
             "account_name": {
-                "label": _("Account Name"),
+                "label": self.env._("Account Name"),
                 "sequence": 60,
                 "width": 30,
                 "type": "char",
             },
             "partner_code": {
-                "label": _("Partner Code"),
+                "label": self.env._("Partner Code"),
                 "sequence": 70,
                 "width": 11,
                 "type": "char",
             },
             "partner_name": {
-                "label": _("Partner Name"),
+                "label": self.env._("Partner Name"),
                 "sequence": 80,
                 "width": 30,
                 "type": "char",
             },
             "tax_names": {
-                "label": _("Taxes"),
+                "label": self.env._("Taxes"),
                 "sequence": 90,
                 "width": 35,
                 "type": "char",
                 "grouping": "key",
             },
             "item_label": {
-                "label": _("Journal Item Label"),
+                "label": self.env._("Journal Item Label"),
                 "sequence": 110,
                 "width": 50,
                 "type": "char",
                 "grouping": "concat",
             },
             "debit": {
-                "label": _("Debit"),
+                "label": self.env._("Debit"),
                 "sequence": 120,
                 "width": 12,
                 "type": "company_currency",
             },
             "credit": {
-                "label": _("Credit"),
+                "label": self.env._("Credit"),
                 "sequence": 130,
                 "width": 12,
                 "type": "company_currency",
             },
             "balance": {
-                "label": _("Balance (Debit - Credit)"),
+                "label": self.env._("Balance (Debit - Credit)"),
                 "sequence": 140,
                 "width": 12,
                 "type": "company_currency",
             },
             "entry_ref": {
-                "label": _("Journal Entry Ref"),
+                "label": self.env._("Journal Entry Ref"),
                 "sequence": 150,
                 "width": 20,
                 "type": "char",
             },
             "reconcile_ref": {
-                "label": _("Reconcile Ref"),
+                "label": self.env._("Reconcile Ref"),
                 "sequence": 160,
                 "width": 20,
                 "type": "char",
                 "grouping": "key",
             },
             "due_date": {
-                "label": _("Due Date"),
+                "label": self.env._("Due Date"),
                 "sequence": 170,
                 "width": 10,
                 "type": "date",
                 "grouping": "key",
             },
             "origin_currency_amount": {
-                "label": _("Origin Currency Amount"),
+                "label": self.env._("Origin Currency Amount"),
                 "sequence": 180,
                 "width": 12,
                 "type": "float",
             },
             "origin_currency_code": {
-                "label": _("Origin Currency Code"),
+                "label": self.env._("Origin Currency Code"),
                 "sequence": 190,
                 "width": 9,
                 "type": "char",
@@ -405,14 +396,14 @@ class AccountMoveExportConfigColumn(models.Model):
             fielddict.update(
                 {
                     "start_date": {
-                        "label": _("Start Date"),
+                        "label": self.env._("Start Date"),
                         "sequence": 200,
                         "width": 10,
                         "type": "date",
                         "grouping": "key",
                     },
                     "end_date": {
-                        "label": _("End Date"),
+                        "label": self.env._("End Date"),
                         "sequence": 210,
                         "width": 10,
                         "type": "date",

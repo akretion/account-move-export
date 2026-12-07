@@ -12,7 +12,7 @@ from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from unidecode import unidecode
 
-from odoo import Command, _, api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import format_date
 
@@ -40,7 +40,7 @@ class AccountMoveExport(models.Model):
             res["date_end"] = date_end
         return res
 
-    name = fields.Char(required=True, default=lambda self: _("New"), copy=False)
+    name = fields.Char(required=True, default=lambda self: self.env._("New"), copy=False)
     filter_type = fields.Selection(
         [
             ("selected", "Selected"),
@@ -219,7 +219,7 @@ class AccountMoveExport(models.Model):
         for rec in self:
             if rec.date_start and rec.date_end and rec.date_end < rec.date_start:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The end date (%(date_end)s) is before the start date "
                         "(%(date_start)s).",
                         date_end=format_date(self.env, rec.date_end),
@@ -232,17 +232,17 @@ class AccountMoveExport(models.Model):
         for vals in vals_list:
             if "company_id" in vals:
                 self = self.with_company(vals["company_id"])
-            if vals.get("name", _("New")) == _("New"):
+            if vals.get("name", self.env._("New")) == self.env._("New"):
                 vals["name"] = self.env["ir.sequence"].next_by_code(
                     "account.move.export"
-                ) or _("New")
+                ) or self.env._("New")
         return super().create(vals_list)
 
     def unlink(self):
         for rec in self:
             if rec.state == "done":
                 raise UserError(
-                    _(
+                    self.env._(
                         "Cannot delete '%(export)s' because it is in 'done' state. "
                         "You should set it back to draft first.",
                         export=rec.display_name,
@@ -330,7 +330,7 @@ class AccountMoveExport(models.Model):
                     field = plan._find_plan_column(model="account.analytic.line")
                     if not field:
                         raise UserError(
-                            _(
+                            self.env._(
                                 "Odoo could not find the field of the analytic line "
                                 "corresponding to analytic plan '%(plan)s'. "
                                 "This should never happen.",
@@ -355,8 +355,8 @@ class AccountMoveExport(models.Model):
         config = self.config_id
         if not config:
             raise UserError(
-                _("Missing configuration on journal entries export '%s'.")
-                % self.display_name
+                self.env._("Missing configuration on journal entries export '%s'.",
+                self.display_name)
             )
         export_options = {
             "header_line": config.header_line,
@@ -377,7 +377,7 @@ class AccountMoveExport(models.Model):
                 lambda x: self.company_id.id in x.company_ids.ids
             ):
                 raise UserError(
-                    _(
+                    self.env._(
                         "As you chose 'Selected Accounts' as 'Partner Option', "
                         "you must select one or several accounts for which the partner "
                         "will be exported."
@@ -420,7 +420,7 @@ class AccountMoveExport(models.Model):
                 and config.decimal_separator == config.delimiter
             ):
                 raise UserError(
-                    _(
+                    self.env._(
                         "When there is no quoting, the field delimiter and the decimal "
                         "separator must be different."
                     )
@@ -616,7 +616,7 @@ class AccountMoveExport(models.Model):
         moves = self.env["account.move"].search(domain)
         if not moves:
             raise UserError(
-                _("There are no journal entries that matches the criteria.")
+                self.env._("There are no journal entries that matches the criteria.")
             )
         moves.write({"account_move_export_id": self.id})
 
@@ -690,7 +690,7 @@ class AccountMoveExport(models.Model):
             self.get_moves()
 
         if not self.move_ids:
-            raise UserError(_("No journal entries to export."))
+            raise UserError(self.env._("No journal entries to export."))
 
         method_name = f"_generate_{self.config_id.file_format}"
         data_bytes_pointer = getattr(self, method_name)
@@ -733,13 +733,13 @@ class AccountMoveExport(models.Model):
             if vals:
                 self.company_id.sudo().write(vals)
                 self.message_post(
-                    body=_("Lock date updated to %s.")
-                    % format_date(self.env, self.date_end)
+                    body=self.env._("Lock date updated to %s.",
+                    format_date(self.env, self.date_end))
                 )
         else:
             self.message_post(
                 body=Markup(
-                    _("Lock date <b>not updated</b> because the end date is not set.")
+                    self.env._("Lock date <b>not updated</b> because the end date is not set.")
                 )
             )
 

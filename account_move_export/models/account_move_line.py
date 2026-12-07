@@ -2,7 +2,7 @@
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 
@@ -18,7 +18,7 @@ class AccountMoveLine(models.Model):
             and self.account_id.id in export_options["suspense_account_ids"]
         ):
             raise UserError(
-                _(
+                self.env._(
                     "On the export configuration, the option "
                     "'Block if Suspense Account is Present' is enabled. "
                     "The journal entry %(move)s has the suspense account "

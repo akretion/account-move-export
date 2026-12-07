@@ -49,7 +49,7 @@
                             name="button_account_move_fullscreen"
                             type="object"
                             help="Show journal entries fullscreen"
-                            icon="fa-building-o"
+                            icon="edit_square"
                         >
                         <field
                                 name="move_count"
@@ -61,7 +61,7 @@
                             name="button_account_move_line_fullscreen"
                             type="object"
                             help="Show journal items fullscreen"
-                            icon="fa-bars"
+                            icon="menu"
                         >
                         <field
                                 name="move_line_count"
@@ -112,7 +112,7 @@
                 <group name="main-right">
                     <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                     <field name="company_id" invisible="1" />
-                    <field name="attachment_datas" filename="attachment_name" />
+                    <field name="attachment_raw" filename="attachment_name" />
                     <field name="attachment_id" invisible="1" />
                     <field name="attachment_name" invisible="1" />
                     <field name="sent" invisible="1" />

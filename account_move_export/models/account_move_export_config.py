@@ -217,6 +217,7 @@ class AccountMoveExportConfigColumn(models.Model):
     config_id = fields.Many2one(
         "account.move.export.config", ondelete="cascade", required=True
     )
+    company_id = fields.Many2one(related="config_id.company_id", store=True)
     sequence = fields.Integer(default=10)
     field = fields.Selection("_field_selection", required=True, index=True)
     header_label = fields.Char(

@@ -15,6 +15,7 @@ from unidecode import unidecode
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import format_date
+from odoo.tools.binary import BinaryBytes
 
 logger = logging.getLogger(__name__)
 
@@ -127,8 +128,8 @@ class AccountMoveExport(models.Model):
         domain="[('company_id', 'in', (False, company_id))]",
     )
     attachment_id = fields.Many2one("ir.attachment", readonly=True, copy=False)
-    attachment_datas = fields.Binary(
-        related="attachment_id.datas", string="Export File"
+    attachment_raw = fields.Binary(
+        related="attachment_id.raw", string="Export File"
     )
     attachment_name = fields.Char(related="attachment_id.name", string="Filename")
     state = fields.Selection(
@@ -704,7 +705,7 @@ class AccountMoveExport(models.Model):
         attach = self.env["ir.attachment"].create(
             {
                 "name": filename,
-                "raw": data_bytes,
+                "raw": BinaryBytes(data_bytes, filename=filename),
             }
         )
 

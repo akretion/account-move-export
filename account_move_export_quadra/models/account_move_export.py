@@ -166,7 +166,8 @@ class AccountMoveExport(models.Model):
             cols["N° de pièce alphanumérique"] = {"width": 10}
             cols["Reservé"] = {"width": 10}  # osef
             cols["Montant dans la devise"] = {"width": 13}  # osef
-            cols["Pièce jointe à l'écriture"] = {"width": 12}  # osef
+            cols["Pièce jointe à l'écriture"] = {"width": 8}
+            cols["Pièce jointe à l'écriture_key"] = {"width": 3}  # osef
             cols["Quantité 2"] = {"width": 10}  # osef
             cols["NumUniq"] = {"width": 10}  # osef
             cols["Code opérateur"] = {"width": 4}  # osef

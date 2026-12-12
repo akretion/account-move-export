@@ -13,6 +13,11 @@ class AccountMoveLine(models.Model):
         if "attachments" in export_options.keys():
             attachment_id = export_options["attachments"].get(self.move_id.id, False)
             attachment = attachment_id["filename"] if attachment_id else ""
+            if "." in attachment:
+                attachment_name, attachment_key = attachment.split(".")
+            else:
+                attachment_name = ""
+                attachment_key = ""
 
         default = super()._prepare_account_move_export_line(export_options)
         if "attachments" in export_options.keys():
@@ -46,7 +51,8 @@ class AccountMoveLine(models.Model):
             our["N° de pièce alphanumérique"] = ""  # default["entry_number"]
             our["Reservé"] = ""
             our["Montant dans la devise"] = default["origin_currency_amount"]
-            our["Pièce jointe à l'écriture"] = attachment
+            our["Pièce jointe à l'écriture"] = attachment_name
+            our["Pièce jointe à l'écriture_key"] = attachment_key
             our["Quantité 2"] = ""
             our["NumUniq"] = ""
             our["Code opérateur"] = ""
